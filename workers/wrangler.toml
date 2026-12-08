@@ -1,0 +1,6 @@
+name = "aitronz-now-playing"
+main = "now-playing.ts"
+compatibility_date = "2026-09-28"
+
+[vars]
+LASTFM_USER = "aitronz"

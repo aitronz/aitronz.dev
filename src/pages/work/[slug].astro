@@ -1,0 +1,403 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import CommandPalette from "../../components/CommandPalette.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import Pager from "../../components/Pager.astro";
+import ProjectCover from "../../components/ProjectCover.astro";
+import Related from "../../components/Related.astro";
+import { extractHeadings } from "../../lib/toc";
+import { withLiveStats, githubPath } from "../../lib/github";
+import { site } from "../../lib/site";
+import { serializeJsonLd } from "../../lib/security";
+import { ArrowUpRight } from "@lucide/astro";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({
+    params: { slug: project.id.replace(/\.md$/, "") },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const headings = extractHeadings(project.body ?? "");
+const detailStats = await withLiveStats(project.data.stats, project.data.repo);
+const detailRepo = githubPath(project.data.repo);
+const liveRepoPath = (label: string) =>
+  detailRepo && (label === "stars" || label === "forks")
+    ? `${detailRepo}:${label}`
+    : undefined;
+
+const all = (await getCollection("projects")).sort((a, b) =>
+  (a.data.year ?? "") < (b.data.year ?? "") ? 1 : -1,
+);
+const idx = all.findIndex((p) => p.id === project.id);
+const newer = idx > 0 ? all[idx - 1] : undefined;
+const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : undefined;
+const refOf = (p: (typeof all)[number]) => ({
+  title: p.data.title,
+  href: `/work/${p.id.replace(/\.md$/, "")}`,
+});
+
+const related = all
+  .filter(
+    (p) =>
+      p.id !== project.id &&
+      p.data.stack.some((s) => project.data.stack.includes(s)),
+  )
+  .slice(0, 2)
+  .map((p) => ({
+    ...refOf(p),
+    meta: `${p.data.tag} · ${p.data.stack.join(" · ")}`,
+  }));
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: project.data.title,
+  description: project.data.description,
+  ...(project.data.repo ? { codeRepository: project.data.repo } : {}),
+  programmingLanguage: project.data.stack,
+  author: { "@type": "Person", name: site.name, url: site.url },
+  url: canonical,
+};
+---
+
+<Base
+  title={`${project.data.title} · ${site.name} · ${site.handle}`}
+  description={project.data.description}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={serializeJsonLd(jsonLd)}
+  />
+  <Nav slot="nav" />
+  <CommandPalette />
+  <div class="mx-auto w-full max-w-[880px] px-5">
+    <article id="top" class="pb-20 pt-28">
+      <a
+        href="/projects"
+        class="font-mono text-[12.5px] text-dim transition-colors duration-200 hover:text-bone"
+      >
+        ← All projects
+      </a>
+      <div class="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p class="eyebrow">{project.data.tag}</p>
+        {project.data.year && (
+          <p class="font-mono text-[12.5px] tabular-nums text-dim">
+            {project.data.year}
+          </p>
+        )}
+      </div>
+      <h1 class="headline mt-4 text-[clamp(2rem,5.5vw,3rem)]">
+        {project.data.title}
+      </h1>
+      <p class="body-pretty mt-4 max-w-[58ch] text-[16px] leading-[1.75] text-fog">
+        {project.data.description}
+      </p>
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+        {project.data.stack.map((s) => (
+          <li class="rounded-full border border-line px-3 py-1 font-mono text-[12px] text-fog">
+            {s}
+          </li>
+        ))}
+      </ul>
+      <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+        {project.data.live && (
+          <a
+            href={project.data.live}
+            class="inline-flex items-center gap-1 text-[14.5px] font-medium transition-colors duration-200 hover:text-accent"
+          >
+            Live site <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        )}
+        {project.data.repo && (
+          <a
+            href={project.data.repo}
+            class="inline-flex items-center gap-1 font-mono text-[13px] text-fog transition-colors duration-200 hover:text-bone"
+          >
+            Source <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+      {detailStats.length > 0 && (
+        <dl class="mt-6 grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-void/60">
+          {detailStats.map((s) => (
+            <div class="px-4 py-3 text-center">
+              <dd
+                data-gh-stat={liveRepoPath(s.label)}
+                class="font-mono text-[15px] font-medium tabular-nums text-bone"
+              >
+                {s.value}
+              </dd>
+              <dt class="mt-0.5 font-mono text-[11.5px] text-dim">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      )}
+      {project.data.banner ? (
+        <figure class="mt-8 overflow-hidden rounded-2xl border border-line bg-panel">
+          <img
+            src={project.data.banner.src}
+            alt={project.data.banner.alt}
+            width={project.data.banner.width}
+            height={project.data.banner.height}
+            class="h-auto w-full"
+          />
+        </figure>
+      ) : (
+        project.data.cover && (
+          <div class="mt-8 grid h-44 place-items-center overflow-hidden rounded-2xl border border-line bg-panel px-8">
+            <ProjectCover motif={project.data.cover} />
+          </div>
+        )
+      )}
+      <TableOfContents headings={headings} />
+      <div
+        class="md mt-10 border-t border-line pt-8 text-[15.5px] leading-[1.75] text-fog"
+        data-commit-repo={project.data.repo}
+      >
+        <Content />
+      </div>
+      <Pager
+        newer={newer ? refOf(newer) : undefined}
+        older={older ? refOf(older) : undefined}
+      />
+      <Related title="Related work" items={related} />
+    </article>
+  </div>
+  <Footer slot="footer" />
+</Base>
+
+<script>
+  const content = document.querySelector<HTMLElement>(".md[data-commit-repo]");
+  const repository = content?.dataset.commitRepo
+    ?.replace(/\/+$/, "")
+    .replace(/\.git$/, "");
+  const triggers = content?.querySelectorAll<HTMLElement>(
+    ".commit-ref[data-commits]",
+  );
+
+  if (content && repository && triggers?.length) {
+    const popover = document.createElement("div");
+    popover.className = "commit-popover";
+    popover.id = "commit-popover";
+    popover.setAttribute("role", "dialog");
+
+    const header = document.createElement("div");
+    header.className = "commit-popover-head";
+    const kicker = document.createElement("span");
+    kicker.className = "commit-popover-kicker";
+    kicker.textContent = "Commits";
+    const title = document.createElement("span");
+    title.className = "commit-popover-title";
+    title.id = "commit-popover-title";
+    header.append(kicker, title);
+
+    const list = document.createElement("ul");
+    list.className = "commit-popover-list";
+    popover.append(header, list);
+    popover.setAttribute("aria-labelledby", title.id);
+    document.body.append(popover);
+
+    let activeTrigger: HTMLElement | null = null;
+    let hideTimer: number | undefined;
+    let restoringFocus = false;
+
+    const parseCommits = (value: string) =>
+      value.split(";").flatMap((entry) => {
+        const [rawHash, ...labelParts] = entry.split("|");
+        const hash = rawHash.trim();
+        if (!/^[0-9a-f]{7,40}$/i.test(hash)) return [];
+        return [{ hash, label: labelParts.join("|").trim() || "View commit" }];
+      });
+
+    const position = () => {
+      if (!activeTrigger) return;
+      const triggerRect = activeTrigger.getBoundingClientRect();
+      const popoverRect = popover.getBoundingClientRect();
+      const margin = 12;
+      const gap = 8;
+      const left = Math.max(
+        margin,
+        Math.min(
+          triggerRect.left + triggerRect.width / 2 - popoverRect.width / 2,
+          window.innerWidth - popoverRect.width - margin,
+        ),
+      );
+      const below = triggerRect.bottom + gap;
+      const above = triggerRect.top - popoverRect.height - gap;
+      const preferredTop =
+        below + popoverRect.height <= window.innerHeight - margin
+          ? below
+          : above;
+      const maxTop = Math.max(
+        margin,
+        window.innerHeight - popoverRect.height - margin,
+      );
+      const top = Math.min(Math.max(preferredTop, margin), maxTop);
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
+    };
+
+    const clearHide = () => {
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
+      hideTimer = undefined;
+    };
+
+    const hide = (returnFocus = false) => {
+      clearHide();
+      if (!activeTrigger) return;
+      const trigger = activeTrigger;
+      activeTrigger = null;
+      trigger.setAttribute("aria-expanded", "false");
+      popover.classList.remove("is-open");
+      if (returnFocus) {
+        restoringFocus = true;
+        trigger.focus();
+        restoringFocus = false;
+      }
+    };
+
+    const show = (trigger: HTMLElement) => {
+      clearHide();
+      if (activeTrigger === trigger) return;
+      const commits = parseCommits(trigger.dataset.commits ?? "");
+      if (commits.length === 0) return;
+      activeTrigger?.setAttribute("aria-expanded", "false");
+
+      title.textContent =
+        trigger.dataset.title ?? trigger.textContent?.trim() ?? "Commits";
+      list.replaceChildren(
+        ...commits.map(({ hash, label }) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.className = "commit-popover-link";
+          link.href = `${repository}/commit/${hash}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          const hashLabel = document.createElement("span");
+          hashLabel.className = "commit-popover-hash";
+          hashLabel.textContent = hash;
+          const description = document.createElement("span");
+          description.className = "commit-popover-label";
+          description.textContent = label;
+          link.append(hashLabel, description);
+          item.append(link);
+          return item;
+        }),
+      );
+
+      activeTrigger = trigger;
+      trigger.setAttribute("aria-expanded", "true");
+      popover.classList.add("is-open");
+      position();
+    };
+
+    const scheduleHide = () => {
+      clearHide();
+      hideTimer = window.setTimeout(() => {
+        if (
+          !popover.contains(document.activeElement) &&
+          !activeTrigger?.contains(document.activeElement)
+        ) {
+          hide();
+        }
+      }, 140);
+    };
+
+    for (const trigger of triggers) {
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("aria-controls", popover.id);
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute(
+        "aria-label",
+        `${trigger.textContent?.trim() || "Feature"}: related commits`,
+      );
+
+      trigger.addEventListener("mouseenter", () => show(trigger));
+      trigger.addEventListener("mouseleave", scheduleHide);
+      trigger.addEventListener("focus", () => {
+        if (!restoringFocus) show(trigger);
+      });
+      trigger.addEventListener("blur", scheduleHide);
+      trigger.addEventListener("click", () => show(trigger));
+      trigger.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          show(trigger);
+          list.querySelector<HTMLAnchorElement>("a")?.focus();
+        } else if (event.key === "Tab" && !event.shiftKey) {
+          if (activeTrigger === trigger) {
+            const firstLink = list.querySelector<HTMLAnchorElement>("a");
+            if (firstLink) {
+              event.preventDefault();
+              firstLink.focus();
+            }
+          }
+        }
+      });
+    }
+
+    popover.addEventListener("mouseenter", clearHide);
+    popover.addEventListener("mouseleave", scheduleHide);
+    popover.addEventListener("focusin", clearHide);
+    popover.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (
+        !(next instanceof Node) ||
+        (!popover.contains(next) && !activeTrigger?.contains(next))
+      ) {
+        scheduleHide();
+      }
+    });
+    popover.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Tab" &&
+        event.shiftKey &&
+        document.activeElement === list.querySelector("a")
+      ) {
+        event.preventDefault();
+        hide(true);
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        !popover.contains(target) &&
+        !activeTrigger?.contains(target)
+      ) {
+        hide();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && activeTrigger) {
+        event.preventDefault();
+        hide(true);
+      }
+    });
+    window.addEventListener(
+      "scroll",
+      (event) => {
+        if (!activeTrigger) return;
+        if (event.target instanceof Node && popover.contains(event.target))
+          return;
+        const { top, bottom } = activeTrigger.getBoundingClientRect();
+        if (bottom < 0 || top > window.innerHeight) hide();
+        else position();
+      },
+      { capture: true, passive: true },
+    );
+    window.addEventListener("resize", position);
+  }
+</script>

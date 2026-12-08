@@ -1,0 +1,39 @@
+---
+export interface RelatedItem {
+  title: string;
+  href: string;
+  meta: string;
+}
+
+interface Props {
+  title: string;
+  items: RelatedItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section aria-label={title} class="mt-10">
+    <h2 class="headline text-[clamp(1.25rem,2.6vw,1.6rem)]">{title}</h2>
+    <ul class="mt-4 divide-y divide-line border-y border-line">
+      {items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="group grid grid-cols-[1fr_auto] items-baseline gap-4 py-4"
+          >
+            <span class="min-w-0">
+              <span class="block truncate text-[15.5px] font-medium tracking-tight transition-colors duration-200 group-hover:text-accent">
+                {item.title}
+              </span>
+              <span class="mt-1 block truncate font-mono text-[12px] text-dim">
+                {item.meta}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

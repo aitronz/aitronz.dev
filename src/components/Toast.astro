@@ -1,0 +1,58 @@
+---
+interface Props {
+  duration?: number;
+  message?: string;
+}
+
+const { duration = 1600, message = "Copied to clipboard" } = Astro.props;
+---
+
+<div
+  data-toast
+  data-duration={duration}
+  role="status"
+  aria-live="polite"
+  class="pointer-events-none fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[70] rounded-full border border-line bg-panel/95 px-4 py-2 font-mono text-[12.5px] text-bone opacity-0 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[opacity,transform] duration-200"
+>
+  <span data-toast-message>{message}</span>
+</div>
+
+<style>
+  [data-toast] {
+    left: 50%;
+    max-width: calc(100vw - 2rem);
+    white-space: nowrap;
+    transform: translate(-50%, 8px);
+  }
+
+  [data-toast].is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-toast] {
+      transition: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  if (!window.__siteToast) {
+    window.__siteToast = true;
+    let timer = 0;
+    document.addEventListener("toast:show", (e) => {
+      const el = document.querySelector("[data-toast]");
+      if (!el) return;
+      const msg = e.detail?.message;
+      if (msg) {
+        const label = el.querySelector("[data-toast-message]");
+        if (label) label.textContent = msg;
+      }
+      el.classList.add("is-visible");
+      clearTimeout(timer);
+      const duration = Number(el.getAttribute("data-duration")) || 1600;
+      timer = setTimeout(() => el.classList.remove("is-visible"), duration);
+    });
+  }
+</script>

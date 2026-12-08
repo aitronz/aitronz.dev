@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import { site } from "../lib/site";
+---
+
+<Base title={`Lost? - ${site.name} · ${site.handle}`} description="This page doesn't exist. Here's the way back." noindex>
+  <Nav slot="nav" />
+  <CommandPalette />
+  <div class="mx-auto w-full max-w-[880px] px-5">
+    <div id="top" class="py-32">
+      <p class="font-mono text-[13px] text-dim">404</p>
+      <h1 class="headline mt-4 text-[clamp(2.2rem,6vw,3.5rem)]">
+        Wrong turn. <span class="marker">Happens.</span>
+      </h1>
+      <p class="body-pretty mt-4 max-w-[48ch] text-[15.5px] leading-[1.7] text-fog">
+        This page doesn't exist - mistyped URL, moved note, or my bad. Press{" "}
+        <kbd class="rounded border border-line bg-raised px-1.5 py-0.5 font-mono text-[12px] text-bone">
+          ⌘K
+        </kbd>{" "}
+        to jump anywhere, or head home.
+      </p>
+      <p class="mt-3 max-w-[48ch] font-mono text-[12.5px] leading-[1.7] text-dim">
+        Psst - since you're already lost: try typing "terminal" anywhere.
+      </p>
+      <a
+        href="/"
+        class="mt-8 inline-flex h-11 items-center rounded-full bg-bone px-6 text-[14.5px] font-medium text-void transition-colors duration-200 hover:bg-accent hover:text-accent-ink"
+      >
+        Back home
+      </a>
+    </div>
+  </div>
+  <Footer slot="footer" />
+</Base>

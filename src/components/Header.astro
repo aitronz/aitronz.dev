@@ -1,0 +1,415 @@
+---
+import { site } from "../lib/site";
+import { getAvatarSrc } from "../lib/avatar";
+import { getNowPlaying, playedAgo } from "../lib/lastfm";
+import { ArrowRight, Music, Pause } from "@lucide/astro";
+
+const avatarSrc = getAvatarSrc();
+const np = await getNowPlaying();
+const NP_ENDPOINT = import.meta.env.PUBLIC_NP_ENDPOINT ?? "";
+---
+
+<section id="top" class="dotgrid relative pt-24">
+  <div data-parallax>
+    <div class="grid gap-3 md:grid-cols-3">
+      <div
+        class="rise rounded-3xl border border-line bg-panel/70 p-6 sm:p-7 md:col-span-2"
+        style="animation-delay: 0.05s"
+      >
+        <p class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[12px] text-fog">
+          <span>{site.availability}</span>
+          <span class="shrink-0">{site.location}</span>
+        </p>
+        <h1 class="headline mt-5 text-[clamp(2.2rem,5.5vw,3.25rem)]">
+          Aitor, aka <span class="marker">aitronz.</span>
+        </h1>
+        <p class="body-pretty mt-4 max-w-[52ch] text-[15.5px] leading-[1.7] text-fog">
+          Self-taught since 2022, now studying Computer Engineering at the UPV's{" "}
+          <a
+            href="https://www.upv.es/entidades/etsinf/"
+            class="text-bone underline decoration-line underline-offset-4 transition-colors duration-200 hover:text-accent"
+          >
+            ETSINF
+          </a>
+          . I write little programs, and about whatever comes up. Lately that's{" "}
+          <span class="text-bone">cybersecurity</span> (where I'm headed) plus
+          AI and whatever new tech crosses my feed.
+        </p>
+        <div class="mt-6 flex min-w-0 flex-wrap items-center gap-2.5">
+          <a
+            href="/#work"
+            class="group inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-bone px-5 text-[14px] font-medium text-void transition-colors duration-200 hover:bg-accent hover:text-accent-ink"
+          >
+            Selected work
+            <ArrowRight
+              class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </a>
+          <button
+            type="button"
+            data-copy={site.email}
+            aria-label={`Copy email ${site.email}`}
+            title="Copy email"
+            class="inline-flex h-10 min-w-0 max-w-full items-center overflow-hidden rounded-full px-2 font-mono text-[13px] text-fog transition-colors duration-200 hover:text-accent"
+          >
+            <span data-copy-label class="block min-w-0 max-w-full truncate">
+              {site.email}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="rise relative flex min-h-56 flex-col justify-between overflow-hidden rounded-3xl border border-line bg-raised p-6"
+        style="animation-delay: 0.15s"
+      >
+        <div class="dotgrid absolute inset-0" aria-hidden="true"></div>
+        {avatarSrc ? (
+          <img
+            src={avatarSrc}
+            alt="Portrait of Aitor Emper"
+            width="400"
+            height="400"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="relative aspect-square w-full rounded-2xl border border-line object-cover"
+          />
+        ) : (
+          <p
+            class="relative font-display text-[5.5rem] font-semibold leading-none tracking-tight"
+            aria-hidden="true"
+          >
+            a<span class="text-accent">.</span>
+          </p>
+        )}
+        <div class="relative mt-6">
+          <p class="text-[15px] font-medium tracking-tight">{site.name}</p>
+          <p class="mt-1 font-mono text-[12px] text-fog">{site.role}</p>
+        </div>
+      </div>
+
+      <div
+        class="rise rounded-3xl border border-line bg-panel/70 p-6 sm:p-7 md:col-span-2"
+        style="animation-delay: 0.25s"
+      >
+        <p class="eyebrow">Who am I</p>
+        <dl class="mt-4 space-y-3">
+          <div class="flex gap-3 text-[14.5px] leading-[1.6]">
+            <dt class="w-20 shrink-0 font-mono text-[12.5px] text-dim">
+              Based in
+            </dt>
+            <dd class="text-fog">
+              Valencia, ES - CET, like the rest of the peninsula
+            </dd>
+          </div>
+          <div class="flex gap-3 text-[14.5px] leading-[1.6]">
+            <dt class="w-20 shrink-0 font-mono text-[12.5px] text-dim">
+              Studying
+            </dt>
+            <dd class="text-fog">
+              1º Grado en Ingeniería Informática (PARS), UPV ETSINF
+            </dd>
+          </div>
+          <div class="flex gap-3 text-[14.5px] leading-[1.6]">
+            <dt class="w-20 shrink-0 font-mono text-[12.5px] text-dim">
+              Heading
+            </dt>
+            <dd class="text-fog">Cybersecurity, with AI on the side</dd>
+          </div>
+          <div class="flex gap-3 text-[14.5px] leading-[1.6]">
+            <dt class="w-20 shrink-0 font-mono text-[12.5px] text-dim">
+              Leans
+            </dt>
+            <dd class="text-fog">
+              Backend at heart, trying my best at frontend
+            </dd>
+          </div>
+          <div class="flex gap-3 text-[14.5px] leading-[1.6]">
+            <dt class="w-20 shrink-0 font-mono text-[12.5px] text-dim">
+              Speaks
+            </dt>
+            <dd class="text-fog">
+              Español, Valencià (C1 JQCV), English (C1 in progress)
+            </dd>
+          </div>
+        </dl>
+        <a
+          href="/#about"
+          class="mt-5 inline-block font-mono text-[12.5px] text-dim underline decoration-line underline-offset-4 transition-colors duration-200 hover:text-accent"
+        >
+          Longer version
+        </a>
+      </div>
+
+      <div
+        class="rise rounded-3xl border border-line bg-panel/70 p-6"
+        style="animation-delay: 0.35s"
+      >
+        <p class="eyebrow">Right now</p>
+        <ul class="mt-4 space-y-4">
+          <li>
+            <p class="text-[13px] font-medium">Building</p>
+            <p class="mt-1 text-[14px] font-medium leading-snug">
+              {site.now.building}
+            </p>
+          </li>
+          <li class="border-t border-line pt-4">
+            <p class="text-[13px] font-medium">
+              <span class="inline-flex items-center gap-1.5">
+                <span id="now-playing-label">
+                  {np.nowPlaying ? "Now playing" : "Listening"}
+                </span>
+                <span
+                  id="now-playing-eq"
+                  class:list={[
+                    "wave playing flex items-end gap-[2px]",
+                    !np.nowPlaying && "hidden",
+                  ]}
+                  aria-hidden="true"
+                >
+                  {[0, 1, 2, 3].map((i) => (
+                    <span
+                      class="h-3 w-[3px] rounded-full bg-accent"
+                      style={`--i: ${i};`}
+                    />
+                  ))}
+                </span>
+                <span
+                  id="now-playing-pause"
+                  class:list={[np.nowPlaying && "hidden"]}
+                >
+                  <Pause class="h-3 w-3 text-dim" aria-hidden="true" />
+                </span>
+              </span>
+            </p>
+            <div class="mt-2.5 flex items-center gap-3">
+              <img
+                id="now-playing-art"
+                src={np.image || undefined}
+                alt={np.live ? `${np.track} artwork` : ""}
+                width="112"
+                height="112"
+                loading="lazy"
+                onerror="this.classList.add('hidden');document.getElementById('now-playing-art-empty')?.classList.remove('hidden')"
+                class:list={[
+                  "h-14 w-14 shrink-0 rounded-xl border border-line object-cover",
+                  !np.image && "hidden",
+                ]}
+              />
+              <span
+                id="now-playing-art-empty"
+                class:list={[
+                  "grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-line bg-raised text-dim",
+                  np.image && "hidden",
+                ]}
+                aria-hidden="true"
+              >
+                <Music class="h-5 w-5" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <p
+                  id="now-playing-title"
+                  class="line-clamp-3 text-[14px] font-medium leading-snug text-bone"
+                >
+                  {np.live && np.url ? (
+                    <a
+                      id="now-playing-link"
+                      href={np.url}
+                      class="transition-colors duration-200 hover:text-accent"
+                    >
+                      {np.track}
+                    </a>
+                  ) : (
+                    np.track
+                  )}
+                </p>
+                <p
+                  id="now-playing-artist"
+                  class:list={[
+                    "mt-0.5 truncate text-[13px] text-fog",
+                    !np.live && "hidden",
+                  ]}
+                >
+                  {np.artist}
+                </p>
+              </div>
+            </div>
+            <p
+              id="now-playing-meta"
+              class:list={[
+                "mt-2 font-mono text-[11.5px] text-dim",
+                !np.live && "hidden",
+              ]}
+            >
+              {np.nowPlaying
+                ? "now playing · via Last.fm"
+                : np.playedAt
+                  ? `${playedAgo(np.playedAt)} · via Last.fm`
+                  : "via Last.fm"}
+            </p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{NP_ENDPOINT && <script is:inline data-np-endpoint={NP_ENDPOINT}>
+  (() => {
+    const endpoint = document.currentScript?.dataset.npEndpoint;
+    if (!endpoint || window.__npPoller) return;
+
+    let endpointUrl;
+    try {
+      endpointUrl = new URL(endpoint);
+    } catch {
+      return;
+    }
+    if (
+      endpointUrl.protocol !== "https:" ||
+      endpointUrl.username ||
+      endpointUrl.password
+    ) {
+      return;
+    }
+
+    const safeTrackUrl = (value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" &&
+          !url.username &&
+          !url.password &&
+          ["last.fm", "www.last.fm"].includes(url.hostname)
+          ? url.href
+          : "";
+      } catch {
+        return "";
+      }
+    };
+    const safeArtworkUrl = (value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" &&
+          !url.username &&
+          !url.password &&
+          url.origin === endpointUrl.origin &&
+          url.pathname === "/art"
+          ? url.href
+          : "";
+      } catch {
+        return "";
+      }
+    };
+
+    window.__npPoller = true;
+    const ago = (uts) => {
+      const mins = Math.max(0, Math.round((Date.now() - uts * 1000) / 60000));
+      if (mins < 1) return "just now";
+      if (mins < 60) return mins + " min ago";
+      const h = Math.round(mins / 60);
+      return h < 24 ? h + "h ago" : Math.round(h / 24) + "d ago";
+    };
+    async function tick() {
+      if (document.visibilityState !== "visible") return;
+      const titleEl = document.getElementById("now-playing-title");
+      const artistEl = document.getElementById("now-playing-artist");
+      const artEl = document.getElementById("now-playing-art");
+      const emptyEl = document.getElementById("now-playing-art-empty");
+      const metaEl = document.getElementById("now-playing-meta");
+      const labelEl = document.getElementById("now-playing-label");
+      const eqEl = document.getElementById("now-playing-eq");
+      const pauseEl = document.getElementById("now-playing-pause");
+      if (!titleEl || !artistEl || !metaEl || !labelEl) return;
+      try {
+        const r = await fetch(endpoint, {
+          signal: AbortSignal.timeout(8000),
+          cache: "no-store",
+        });
+        if (!r.ok) return;
+        const t = await r.json();
+        if (!t || typeof t.track !== "string" || !t.track.trim()) return;
+
+        const track = t.track.trim();
+        const artist = typeof t.artist === "string" ? t.artist : "";
+        const href = safeTrackUrl(t.url);
+        const image = safeArtworkUrl(t.image);
+        const nowPlaying = t.nowPlaying === true;
+        const playedAt =
+          typeof t.playedAt === "number" && Number.isFinite(t.playedAt)
+            ? t.playedAt
+            : null;
+
+        const paint = () => {
+          if (href) {
+            const linkEl = document.getElementById("now-playing-link");
+            if (linkEl) {
+              linkEl.textContent = track;
+              linkEl.setAttribute("href", href);
+            } else {
+              const a = document.createElement("a");
+              a.id = "now-playing-link";
+              a.className = "transition-colors duration-200 hover:text-accent";
+              a.setAttribute("href", href);
+              a.textContent = track;
+              titleEl.textContent = "";
+              titleEl.appendChild(a);
+            }
+          } else {
+            titleEl.textContent = track;
+          }
+          artistEl.textContent = artist;
+          artistEl.classList.toggle("hidden", !artist);
+          labelEl.textContent = nowPlaying ? "Now playing" : "Listening";
+          metaEl.textContent = nowPlaying
+            ? "now playing · via Last.fm"
+            : playedAt
+              ? ago(playedAt) + " · via Last.fm"
+              : "via Last.fm";
+          metaEl.classList.remove("hidden");
+          if (eqEl) eqEl.classList.toggle("hidden", !nowPlaying);
+          if (pauseEl) pauseEl.classList.toggle("hidden", nowPlaying);
+        };
+        if (artEl && image && artEl.getAttribute("src") !== image) {
+          paint();
+          const pending = image;
+          artEl.dataset.want = pending;
+          let settled = false;
+          const finish = (ok) => {
+            if (settled || artEl.dataset.want !== pending) return;
+            settled = true;
+            if (ok) {
+              artEl.setAttribute("src", pending);
+              artEl.setAttribute("alt", track + " artwork");
+              artEl.classList.remove("hidden");
+              if (emptyEl) emptyEl.classList.add("hidden");
+            } else {
+              delete artEl.dataset.want;
+              artEl.classList.add("hidden");
+              if (emptyEl) emptyEl.classList.remove("hidden");
+            }
+          };
+          const pre = new Image();
+          pre.onload = () => finish(true);
+          pre.onerror = () => finish(false);
+          pre.src = pending;
+          setTimeout(() => finish(false), 2000);
+        } else {
+          if (artEl && !image) {
+            delete artEl.dataset.want;
+            artEl.classList.add("hidden");
+            artEl.removeAttribute("src");
+            if (emptyEl) emptyEl.classList.remove("hidden");
+          }
+          paint();
+        }
+      } catch {}
+    }
+    tick();
+    setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") tick();
+    });
+  })();
+</script>}

@@ -1,0 +1,78 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import { ArrowRight } from "@lucide/astro";
+import { site } from "../lib/site";
+
+const posts = (await getCollection("writing")).sort((a, b) =>
+  a.data.date < b.data.date ? 1 : -1,
+);
+
+const slugOf = (id: string) => id.replace(/\.md$/, "");
+---
+
+<Base
+  title={`Notes · ${site.name} · ${site.handle}`}
+  description="Short notes on programs, classes, side projects, and things figured out along the way."
+>
+  <Nav slot="nav" />
+  <CommandPalette />
+  <div class="mx-auto w-full max-w-[880px] px-5">
+    <div id="top" class="pb-20 pt-28">
+      <a
+        href="/"
+        class="font-mono text-[12.5px] text-dim transition-colors duration-200 hover:text-bone"
+      >
+        ← Home
+      </a>
+      <h1 class="headline mt-8 text-[clamp(2.2rem,6vw,3.5rem)]">Notes.</h1>
+      <p class="body-pretty mt-4 max-w-[58ch] text-[15.5px] leading-[1.7] text-fog">
+        Whatever's on my mind: programs, classes, side projects, things I
+        finally understood.
+      </p>
+
+      {posts.length > 0 ? (
+        <ul class="mt-10 divide-y divide-line border-y border-line">
+          {posts.map((post) => (
+            <li>
+              <a
+                href={`/notes/${slugOf(post.id)}`}
+                class="group grid grid-cols-[1fr_auto] items-baseline gap-4 py-4"
+              >
+                <span class="min-w-0">
+                  <span class="block truncate text-[15.5px] font-medium tracking-tight transition-colors duration-200 group-hover:text-accent">
+                    {post.data.title}
+                  </span>
+                  <span class="mt-1 block truncate text-[13.5px] text-fog">
+                    {post.data.excerpt}
+                  </span>
+                </span>
+                <span class="flex shrink-0 items-center gap-3">
+                  <span class="hidden font-mono text-[12px] tabular-nums text-dim sm:block">
+                    {post.data.date}
+                  </span>
+                  <ArrowRight
+                    class="h-4 w-4 text-dim transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+                    aria-hidden="true"
+                  />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="mt-10 rounded-2xl border border-dashed border-line bg-panel/40 p-6">
+          <p class="text-[15px] font-medium">No notes yet.</p>
+          <p class="body-pretty mt-1.5 max-w-[52ch] text-[14.5px] leading-[1.65] text-fog">
+            The first one lands when there's something worth writing down. Until
+            then, start with work.
+          </p>
+        </div>
+      )}
+    </div>
+  </div>
+  <Footer slot="footer" />
+</Base>

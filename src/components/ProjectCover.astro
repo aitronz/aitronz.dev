@@ -1,0 +1,71 @@
+---
+export type CoverMotif = "waveform" | "contour" | "terminal";
+
+interface Props {
+  motif?: CoverMotif;
+}
+
+const { motif } = Astro.props;
+
+const wave = [
+  28, 44, 62, 38, 71, 52, 84, 46, 30, 58, 76, 42, 66, 88, 50, 34, 60, 74, 40,
+  68, 92, 55, 32, 62, 78, 44, 70, 36, 56, 82, 48, 64, 90, 42, 60, 74, 38, 66,
+  52, 80, 46, 70, 34, 58, 76, 44, 62, 40,
+];
+---
+
+{!motif && (
+  <div class="dotgrid h-full w-full" aria-hidden="true" />
+)}
+
+{motif === "waveform" && (
+  <div
+    class="wave flex h-24 w-full items-center gap-[3px]"
+    role="img"
+    aria-label="Stylized audio waveform"
+  >
+    {wave.map((hgt, i) => (
+      <span
+        class:list={[
+          "min-w-0 flex-1 rounded-full",
+          i % 8 === 3 ? "bg-accent/80" : "bg-ink/20",
+        ]}
+        style={`height: ${hgt}%; --i: ${i};`}
+      />
+    ))}
+  </div>
+)}
+
+{motif === "contour" && (
+  <svg
+    viewBox="0 0 200 120"
+    class="h-28 w-auto text-dim/70"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1"
+    role="img"
+    aria-label="Contour rings"
+  >
+    <circle cx="100" cy="60" r="14" />
+    <circle cx="100" cy="60" r="26" />
+    <circle cx="100" cy="60" r="38" />
+    <circle cx="100" cy="60" r="50" />
+    <circle cx="142" cy="34" r="3.5" fill="var(--accent)" stroke="none" />
+  </svg>
+)}
+
+{motif === "terminal" && (
+  <div
+    class="w-full max-w-[280px] space-y-2.5"
+    role="img"
+    aria-label="Terminal lines"
+  >
+    <div class="h-2 rounded-full bg-ink/20" />
+    <div class="h-2 w-4/5 rounded-full bg-ink/20" />
+    <div class="h-2 w-3/5 rounded-full bg-ink/20" />
+    <div class="flex items-center gap-2">
+      <div class="h-2 w-2/5 rounded-full bg-ink/20" />
+      <span class="h-3.5 w-2 rounded-[2px] bg-accent motion-safe:animate-pulse" />
+    </div>
+  </div>
+)}

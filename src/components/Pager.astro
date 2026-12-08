@@ -1,0 +1,47 @@
+---
+export interface PageRef {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  newer?: PageRef;
+  older?: PageRef;
+}
+
+const { newer, older } = Astro.props;
+---
+
+{(newer || older) && (
+  <nav
+    aria-label="More pages"
+    class="mt-12 grid gap-3 border-t border-line pt-6 sm:grid-cols-2"
+  >
+    {newer ? (
+      <a
+        href={newer.href}
+        class="group rounded-xl border border-line bg-panel/60 p-4 transition-colors duration-200 hover:border-bone/25"
+      >
+        <p class="font-mono text-[11.5px] text-dim">Newer</p>
+        <p class="mt-1 text-[14.5px] font-medium tracking-tight transition-colors duration-200 group-hover:text-accent">
+          {newer.title}
+        </p>
+      </a>
+    ) : (
+      <span />
+    )}
+    {older ? (
+      <a
+        href={older.href}
+        class="group rounded-xl border border-line bg-panel/60 p-4 text-right transition-colors duration-200 hover:border-bone/25 sm:col-start-2"
+      >
+        <p class="font-mono text-[11.5px] text-dim">Older</p>
+        <p class="mt-1 text-[14.5px] font-medium tracking-tight transition-colors duration-200 group-hover:text-accent">
+          {older.title}
+        </p>
+      </a>
+    ) : (
+      <span />
+    )}
+  </nav>
+)}

@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Header from "../components/Header.astro";
+import Ticker from "../components/Ticker.astro";
+import Work from "../components/Work.astro";
+import Experience from "../components/Experience.astro";
+import Stack from "../components/Stack.astro";
+import Profiles from "../components/Profiles.astro";
+import Writing from "../components/Writing.astro";
+import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import { getCollection } from "astro:content";
+
+const noteCount = (await getCollection("writing")).length;
+const notesLinks = noteCount > 0 ? [{ label: "Notes", href: "/#notes" }] : [];
+---
+
+<Base>
+  <Nav slot="nav" extraLinks={notesLinks} />
+  <CommandPalette extraLinks={notesLinks} />
+
+  <div class="mx-auto w-full max-w-[880px] px-5">
+    <Header />
+
+    <div class="mt-10">
+      <Ticker />
+    </div>
+
+    <Work />
+    <Experience />
+    <Stack />
+    <Profiles />
+    {noteCount > 0 && <Writing />}
+    <About />
+    <Contact />
+  </div>
+
+  <Footer slot="footer" extraLinks={notesLinks} />
+</Base>

@@ -1,0 +1,94 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import { site } from "../lib/site";
+import { getContributions } from "../lib/github";
+import { FileDown } from "@lucide/astro";
+import { getAvatarSrc } from "../lib/avatar";
+import fs from "node:fs";
+
+const hasResume = fs.existsSync("public/resume.pdf");
+const avatarSrc = getAvatarSrc();
+
+const contrib = await getContributions();
+const bars = contrib?.weeks ?? [];
+const peak = Math.max(...bars, 1);
+---
+
+<section id="about" class="scroll-mt-20 border-t border-line">
+  <div class="py-14">
+    <SectionHeading title="About." />
+
+    <div class="mt-8 grid gap-8 sm:grid-cols-[1fr_10rem]">
+      <div class="space-y-4 text-[15.5px] leading-[1.75] text-fog">
+        <p>
+          I wrote my first line of code in 2022: a Python script that barely
+          worked and that I was unreasonably proud of. Four years of evenings
+          and weekends later, I decided to study computing formally.
+        </p>
+        <p>
+          The degree teaches me how computers are supposed to work. Side
+          projects teach me how they actually break, usually around 1am. This
+          site keeps both: the coursework and the wreckage.
+        </p>
+        <p class="font-mono text-[12.5px] text-dim">
+          p.s. aitronz is just a nick I came up with.
+        </p>
+        {hasResume && (
+          <a
+            href="/resume.pdf"
+            class="inline-flex items-center gap-2 pt-1 font-mono text-[13px] text-bone transition-colors duration-200 hover:text-accent"
+          >
+            <FileDown class="h-4 w-4" aria-hidden="true" />
+            Resume (PDF)
+          </a>
+        )}
+      </div>
+      {avatarSrc ? (
+        <img
+          src={avatarSrc}
+          alt="Portrait of Aitor Emper"
+          width="400"
+          height="400"
+          loading="lazy"
+          class="rounded-2xl border border-line object-cover sm:h-full sm:min-h-44"
+        />
+      ) : (
+        <div
+          class="grid h-40 place-items-center rounded-2xl border border-line bg-panel font-display text-4xl font-semibold text-bone sm:h-full sm:min-h-44"
+          role="img"
+          aria-label="Portrait placeholder for Aitor Emper"
+        >
+          A<span class="text-accent">.</span>
+        </div>
+      )}
+    </div>
+
+    <div class="mt-4 rounded-2xl border border-line bg-panel/60 p-5">
+      <p class="eyebrow">Activity - last 16 weeks</p>
+      {contrib ? (
+        <>
+          <div
+            class="mt-4 flex h-16 items-end gap-1"
+            role="img"
+            aria-label={`GitHub contributions: ${contrib.total} in the last 16 weeks`}
+          >
+            {bars.map((v) => (
+              <div
+                class="flex-1 rounded-[2px] bg-ink/25"
+                style={`height: ${Math.max(6, (v / peak) * 100)}%`}
+              />
+            ))}
+          </div>
+          <div class="mt-3 flex justify-between font-mono text-[11px] text-dim">
+            <span>{contrib.total} contributions</span>
+            <span>{site.location}</span>
+          </div>
+        </>
+      ) : (
+        <p class="mt-4 text-[14px] text-fog">
+          GitHub activity isn't available right now.
+        </p>
+      )}
+    </div>
+  </div>
+</section>

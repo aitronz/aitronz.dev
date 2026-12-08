@@ -1,0 +1,40 @@
+---
+const runs = [
+  { t: "python", s: "sans" },
+  { t: "cybersecurity", s: "serif" },
+  { t: "valencia", s: "sans" },
+  { t: "machine learning", s: "mono" },
+  { t: "Applio", s: "sans" },
+  { t: "java", s: "serif" },
+  { t: "open source", s: "mono" },
+  { t: "linux", s: "sans" },
+  { t: "aitronz", s: "sans" },
+];
+const loop = [...runs, ...runs];
+---
+
+<div
+  class="ticker rounded-2xl border border-line bg-panel/40 py-5"
+  aria-hidden="true"
+>
+  <div class="ticker-track items-center" style="animation-duration: 48s">
+    {loop.map((item) => (
+      <span class="flex items-center gap-10 whitespace-nowrap pr-10">
+        {item.s === "sans" && (
+          <span class="font-display text-[22px] font-medium tracking-tight text-bone/90">
+            {item.t}
+          </span>
+        )}
+        {item.s === "serif" && (
+          <span class="font-serif text-[23px] italic text-fog">{item.t}</span>
+        )}
+        {item.s === "mono" && (
+          <span class="font-mono text-[13px] text-dim">{item.t}</span>
+        )}
+        <span class="text-[11px] text-accent/70" aria-hidden="true">
+          ✳
+        </span>
+      </span>
+    ))}
+  </div>
+</div>

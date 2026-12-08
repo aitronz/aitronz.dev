@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<div>
+  <h2 class="wipe headline text-[clamp(1.6rem,3.4vw,2.1rem)]">{title}</h2>
+  {description && (
+    <p class="body-pretty mt-2 max-w-[60ch] text-[15px] leading-[1.7] text-fog">
+      {description}
+    </p>
+  )}
+</div>

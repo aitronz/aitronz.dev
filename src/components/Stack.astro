@@ -1,0 +1,106 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import { site, techStack } from "../lib/site";
+import { Coffee } from "@lucide/astro";
+---
+
+<section id="toolbox" class="scroll-mt-20 border-t border-line">
+  <div class="py-14">
+    <SectionHeading title="Toolbox." />
+
+    {[
+      {
+        title: "Side projects",
+        items: techStack.filter((t) => t.context === "Side projects"),
+      },
+      {
+        title: "University",
+        items: techStack.filter((t) => t.context === "University"),
+      },
+      {
+        title: "Learning",
+        items: techStack.filter((t) => t.context === "Learning"),
+      },
+    ].map(
+      (group) =>
+        group.items.length > 0 && (
+          <div class="mt-8">
+            <p class="eyebrow">{group.title}</p>
+            <ul
+              class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+              aria-label={`${group.title} technologies`}
+            >
+              {group.items.map((t) => (
+                <li
+                  class:list={[
+                    "spotlight tech-tile group rounded-2xl border border-line p-4 transition-[translate,border-color] duration-200 hover:-translate-y-1 hover:border-bone/25",
+                    t.name === "Python" && "col-span-2 is-featured",
+                  ]}
+                  style={`--brand: ${t.brand};${t.brandLight ? ` --brand-light: ${t.brandLight};` : ""}`}
+                >
+                  {t.icon ? (
+                    <span
+                      class="tech-icon block"
+                      set:html={t.icon.svg}
+                      role="img"
+                      aria-label={`${t.name} logo`}
+                    />
+                  ) : t.mono === "Ja" ? (
+                    <span
+                      class="tech-icon block"
+                      role="img"
+                      aria-label="Java coffee cup"
+                    >
+                      <Coffee class="h-[22px] w-[22px]" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <span
+                      class="tech-icon grid h-[22px] w-[22px] place-items-center rounded-[6px] border border-line font-display text-[13px] font-bold"
+                      role="img"
+                      aria-label={`${t.name} monogram`}
+                    >
+                      {t.mono}
+                    </span>
+                  )}
+                  <p class="mt-3 truncate text-[13.5px] font-medium tracking-tight">
+                    {t.name}
+                  </p>
+                  <p class="mt-0.5 font-mono text-[11px] text-dim">{t.meta}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ),
+    )}
+
+    <dl class="mt-8 divide-y divide-line border-y border-line">
+      {site.toolbox.map((row) => (
+        <div class="grid grid-cols-[7rem_1fr] gap-4 py-3.5 sm:grid-cols-[10rem_1fr]">
+          <dt class="font-mono text-[12.5px] text-dim">{row.label}</dt>
+          <dd class="text-[14.5px] text-bone">{row.items}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h3 class="eyebrow mt-10">Everyday setup</h3>
+    <dl class="mt-4 divide-y divide-line border-y border-line">
+      {site.uses.map((row) => (
+        <div class="grid grid-cols-[7rem_1fr] gap-4 py-3.5 sm:grid-cols-[10rem_1fr]">
+          <dt class="font-mono text-[12.5px] text-dim">{row.label}</dt>
+          <dd class="flex items-center gap-2.5 text-[14.5px] text-fog">
+            {"icons" in row &&
+              row.icons?.map((icon) => (
+                <span
+                  class="tech-icon tech-icon-sm block shrink-0"
+                  set:html={icon.svg}
+                  role="img"
+                  aria-label={`${row.label} icon`}
+                />
+              ))}
+            <span>{row.items}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

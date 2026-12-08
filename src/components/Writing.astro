@@ -1,0 +1,57 @@
+---
+import { getCollection } from "astro:content";
+import SectionHeading from "./SectionHeading.astro";
+import { ArrowRight } from "@lucide/astro";
+
+const posts = (await getCollection("writing"))
+  .sort((a, b) => (a.data.date < b.data.date ? 1 : -1))
+  .slice(0, 4);
+---
+
+<section id="notes" class="scroll-mt-20 border-t border-line">
+  <div class="py-14">
+    <SectionHeading title="Notes." />
+
+    <ul class="mt-8 divide-y divide-line border-y border-line">
+      {posts.map((post) => (
+        <li class="">
+          <a
+            href={`/notes/${post.id.replace(/\.md$/, "")}`}
+            class="group grid grid-cols-[1fr_auto] items-baseline gap-4 py-4"
+          >
+            <span class="min-w-0">
+              <span class="block truncate text-[15.5px] font-medium tracking-tight transition-colors duration-200 group-hover:text-accent">
+                {post.data.title}
+              </span>
+              <span class="mt-1 block truncate text-[13.5px] text-fog">
+                {post.data.excerpt}
+              </span>
+            </span>
+            <span class="flex shrink-0 items-center gap-3">
+              <span class="hidden font-mono text-[12px] tabular-nums text-dim sm:block">
+                {post.data.date}
+              </span>
+              <ArrowRight
+                class="h-4 w-4 text-dim transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+                aria-hidden="true"
+              />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="mt-6">
+      <a
+        href="/notes"
+        class="group inline-flex items-center gap-1.5 font-mono text-[12.5px] text-dim transition-colors duration-200 hover:text-accent"
+      >
+        All notes
+        <ArrowRight
+          class="h-4 w-4 transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+          aria-hidden="true"
+        />
+      </a>
+    </p>
+  </div>
+</section>

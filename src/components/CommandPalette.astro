@@ -1,0 +1,243 @@
+---
+import { getCollection } from "astro:content";
+import { navLinks, site, type NavLink } from "../lib/site";
+
+interface Props {
+  extraLinks?: NavLink[];
+}
+
+interface Action {
+  label: string;
+  href: string;
+  kind: "jump" | "project" | "note" | "link" | "copy" | "theme";
+  hint: string;
+  copy?: string;
+}
+
+const { extraLinks = [] } = Astro.props;
+const links = [...navLinks, ...extraLinks];
+
+const slugOf = (id: string) => id.replace(/\.md$/, "");
+
+const projects = (await getCollection("projects")).sort((a, b) =>
+  (a.data.year ?? "") < (b.data.year ?? "") ? 1 : -1,
+);
+const posts = (await getCollection("writing")).sort((a, b) =>
+  a.data.date < b.data.date ? 1 : -1,
+);
+
+const actions: Action[] = [
+  ...links.map((l) => ({
+    label: `Go to ${l.label}`,
+    href: l.href,
+    kind: "jump" as const,
+    hint: "jump",
+  })),
+  ...projects.map((p) => ({
+    label: `Open project: ${p.data.title}`,
+    href: `/work/${slugOf(p.id)}`,
+    kind: "project" as const,
+    hint: "project",
+  })),
+  ...posts.map((p) => ({
+    label: `Read note: ${p.data.title}`,
+    href: `/notes/${slugOf(p.id)}`,
+    kind: "note" as const,
+    hint: "note",
+  })),
+  ...site.toolbox.map((t) => ({
+    label: `Toolbox: ${t.label}`,
+    href: "/#toolbox",
+    kind: "jump" as const,
+    hint: "jump",
+  })),
+  {
+    label: "Open Projects index",
+    href: "/projects",
+    kind: "jump",
+    hint: "jump",
+  },
+  {
+    label: "Open Notes index",
+    href: "/notes",
+    kind: "jump",
+    hint: "jump",
+  },
+  {
+    label: "Toggle light / dark mode",
+    href: "",
+    kind: "theme",
+    hint: "↵ run",
+  },
+  {
+    label: `Copy email: ${site.email}`,
+    href: "",
+    kind: "copy",
+    hint: "↵ copy",
+    copy: site.email,
+  },
+  { label: "RSS feed", href: "/rss.xml", kind: "link", hint: "↵ open" },
+  ...site.socials.map((s) => ({
+    label: `Open ${s.label}: ${s.handle}`,
+    href: s.href,
+    kind: "link" as const,
+    hint: "↵ open",
+  })),
+];
+---
+
+<dialog
+  id="palette"
+  closedby="any"
+  aria-label="Quick navigation"
+  class="w-[min(560px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line text-bone shadow-2xl"
+>
+  <div class="palette-input-wrap border-b border-line">
+    <input
+      id="palette-input"
+      type="text"
+      placeholder="Type a section, project, note, or action…  (esc to close)"
+      autocomplete="off"
+      spellcheck="false"
+      class="w-full bg-transparent px-5 py-4 text-base text-bone placeholder:text-fog/60"
+    />
+  </div>
+  <ul id="palette-list" class="p-2">
+    {actions.map((a) => (
+      <li>
+        <a
+          href={a.href || "#top"}
+          data-palette-item
+          data-kind={a.kind}
+          data-label={a.label.toLowerCase()}
+          data-copy={a.copy}
+          class="flex items-center justify-between gap-4 rounded-lg px-3.5 py-2.5 text-[14.5px] transition-colors duration-150 hover:bg-raised focus-visible:bg-raised"
+        >
+          <span>{a.label}</span>
+          <span class="shrink-0 font-mono text-[11.5px] text-fog">
+            {a.hint}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="relative border-t border-line bg-panel px-5 py-3 font-mono text-[11.5px] text-fog">
+    ↑↓ to move · ↵ to run
+  </p>
+</dialog>
+
+<script is:inline>
+  const getDlg = () => document.getElementById("palette");
+  const getInput = () => document.getElementById("palette-input");
+  let active = 0;
+
+  const items = () =>
+    [...document.querySelectorAll("[data-palette-item]")].filter(
+      (el) => el.offsetParent !== null,
+    );
+
+  function openPalette() {
+    const dlg = getDlg();
+    const input = getInput();
+    if (!dlg || !input) return;
+    if (typeof dlg.showModal === "function" && !dlg.open) {
+      active = 0;
+      input.value = "";
+      filter("");
+      dlg.showModal();
+      highlight();
+      setTimeout(() => input.focus(), 0);
+    }
+  }
+  function filter(q) {
+    for (const el of document.querySelectorAll("[data-palette-item]")) {
+      const hit = el
+        .getAttribute("data-label")
+        ?.includes(q.trim().toLowerCase());
+      el.parentElement.style.display = hit ? "" : "none";
+    }
+  }
+  function highlight() {
+    const vis = items();
+    vis.forEach((el, i) => el.classList.toggle("bg-raised", i === active));
+  }
+  function toggleTheme() {
+    window.__toggleTheme?.();
+  }
+  function run(el) {
+    if (!el) return;
+    const dlg = getDlg();
+    const kind = el.getAttribute("data-kind");
+    if (kind === "copy") {
+      navigator.clipboard?.writeText(el.getAttribute("data-copy") || "");
+      dlg?.close();
+      return;
+    }
+    if (kind === "theme") {
+      toggleTheme();
+      dlg?.close();
+      return;
+    }
+    dlg?.close();
+  }
+
+  function bindDialog() {
+    const dlg = getDlg();
+    const input = getInput();
+    if (!dlg || !input || dlg.dataset.bound) return;
+    dlg.dataset.bound = "1";
+    input.addEventListener("input", () => {
+      active = 0;
+      filter(input.value);
+      highlight();
+    });
+    input.addEventListener("keydown", (e) => {
+      const vis = items();
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        active = Math.min(active + 1, vis.length - 1);
+        highlight();
+        vis[active]?.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        active = Math.max(active - 1, 0);
+        highlight();
+        vis[active]?.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const target = vis[active];
+        if (!target) return;
+        const kind = target.getAttribute("data-kind");
+        if (kind === "copy" || kind === "theme") {
+          run(target);
+        } else {
+          getDlg()?.close();
+          target.click();
+        }
+      }
+    });
+    dlg.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-palette-item]");
+      if (!link) return;
+      const kind = link.getAttribute("data-kind");
+      if (kind === "copy" || kind === "theme") e.preventDefault();
+      run(link);
+    });
+  }
+
+  if (!window.__paletteGlobal) {
+    window.__paletteGlobal = true;
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openPalette();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-palette]")) openPalette();
+    });
+  }
+
+  document.addEventListener("astro:page-load", bindDialog);
+  bindDialog();
+</script>

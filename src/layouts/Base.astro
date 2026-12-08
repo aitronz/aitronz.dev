@@ -1,0 +1,625 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import Terminal from "../components/Terminal";
+import Toast from "../components/Toast.astro";
+import { site } from "../lib/site";
+import { serializeJsonLd } from "../lib/security";
+import { THEMES } from "../lib/themes";
+import { CTF_STAGES } from "../lib/ctf";
+
+const themeColors = Object.fromEntries(THEMES.map((t) => [t.id, t.themeColor]));
+const ctfTotal = CTF_STAGES.length;
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  noindex?: boolean;
+  canonical?: string;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  image = "og.png",
+  type = "website",
+  noindex = false,
+  canonical,
+} = Astro.props;
+
+const canonicalURL =
+  canonical ?? new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL(image, Astro.site ?? site.url).href;
+const ogAlt = `${site.handle}, ${site.name}, ${site.role}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  alternateName: site.handle,
+  jobTitle: site.role,
+  address: site.location,
+  url: site.url,
+  image: new URL("avatar.jpg", Astro.site ?? site.url).href,
+  sameAs: site.socials.map((s) => s.href),
+  knowsAbout: ["Cybersecurity", "Python", "Java", "Web Development", "AI"],
+};
+---
+
+<!doctype html>
+<html lang="en" data-ctf-total={ctfTotal}>
+  <head>
+    <script is:inline define:vars={{ themeColors }}>
+      try {
+        const applyStoredTheme = (doc) => {
+          const stored = localStorage.getItem("aitronz-theme");
+          const theme =
+            stored && themeColors[stored]
+              ? stored
+              : matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          const root = doc.documentElement;
+          const isLight = theme === "light";
+          root.classList.toggle("light", isLight);
+          if (theme === "dark" || theme === "light") {
+            root.removeAttribute("data-theme");
+          } else {
+            root.setAttribute("data-theme", theme);
+          }
+          root.style.colorScheme = isLight ? "light" : "dark";
+          doc
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", themeColors[theme] || themeColors.dark);
+        };
+        window.__toggleTheme = () => {
+          const root = document.documentElement;
+          const light = !root.classList.contains("light");
+          root.classList.toggle("light", light);
+          root.removeAttribute("data-theme");
+          root.style.colorScheme = light ? "light" : "dark";
+          try {
+            localStorage.setItem("aitronz-theme", light ? "light" : "dark");
+          } catch {}
+          document
+            .querySelectorAll("[data-theme-toggle]")
+            .forEach((b) => b.setAttribute("aria-pressed", String(light)));
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute(
+              "content",
+              light ? themeColors.light : themeColors.dark,
+            );
+        };
+        applyStoredTheme(document);
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener("astro:before-swap", (e) => {
+            applyStoredTheme(e.newDocument);
+          });
+        }
+      } catch {}
+    </script>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta
+      name="robots"
+      content={noindex ? "noindex, nofollow" : "index, follow"}
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.handle} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:url" content={canonicalURL} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.handle} · Notes`}
+      href="/rss.xml"
+    />
+    <slot name="head" />
+    <meta name="theme-color" content="#141210" />
+    <ClientRouter />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+    <noscript>
+      <style>
+        .rise,
+        .wipe {
+          opacity: 1 !important;
+          transform: none !important;
+          animation: none !important;
+          clip-path: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="grain bg-void text-bone antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-ink"
+    >
+      Skip to content
+    </a>
+    <slot name="nav" />
+    <main id="main">
+      <!-- 02: 7d 33 63 72 75 30 73 5f 77 33 31 76 5f 33 68 74 5f 64 34 33 72 7b 7a 6e 6f 72 74 69 61 -->
+      <slot />
+    </main>
+    <slot name="footer" />
+
+    <div
+      id="egg-terminal"
+      hidden
+      class="fixed inset-0 z-[80] flex items-center justify-center p-4"
+    >
+      <div
+        data-egg-backdrop
+        class="absolute inset-0 bg-black/70 backdrop-blur-sm"
+      ></div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Hidden terminal"
+        class="relative w-[min(560px,calc(100vw-2rem))]"
+      >
+        <Terminal client:idle />
+      </div>
+    </div>
+
+    <a
+      href="#top"
+      id="to-top"
+      aria-label="Back to top"
+      class="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-[max(1.5rem,env(safe-area-inset-right))] z-50 grid h-11 w-11 place-items-center rounded-full border border-line bg-panel/90 font-mono text-lg text-fog backdrop-blur transition-colors duration-200 hover:border-bone/30 hover:text-bone"
+    >
+      ↑
+    </a>
+
+    <Toast />
+
+    <script is:inline>
+      let calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      if (!window.__siteScroll) {
+        window.__siteScroll = true;
+        let ticking = false;
+        const onScroll = () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            ticking = false;
+            const y = scrollY;
+            const max = document.documentElement.scrollHeight - innerHeight;
+            const progress = document.getElementById("progress");
+            if (progress) {
+              progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+            }
+            document
+              .getElementById("site-header")
+              ?.classList.toggle("is-scrolled", y > 24);
+            document
+              .getElementById("to-top")
+              ?.classList.toggle("is-visible", y > 700);
+            const parallax = document.querySelector("[data-parallax]");
+            if (parallax && !calm && fine && y < 700) {
+              parallax.style.transform = `translateY(${y * 0.08}px)`;
+              parallax.style.opacity = String(Math.max(0, 1 - y / 650));
+            } else if (parallax) {
+              parallax.style.transform = "";
+              parallax.style.opacity = "";
+            }
+          });
+        };
+        addEventListener("scroll", onScroll, { passive: true });
+        window.__siteScrollFire = onScroll;
+        let resizeTimer = 0;
+        addEventListener(
+          "resize",
+          () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+              fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+              const parallax = document.querySelector("[data-parallax]");
+              if (parallax && (calm || !fine)) {
+                parallax.style.transform = "";
+                parallax.style.opacity = "";
+              }
+              onScroll();
+            }, 150);
+          },
+          { passive: true },
+        );
+      }
+
+      if (!window.__sitePointers) {
+        window.__sitePointers = true;
+        let raf = 0;
+        addEventListener(
+          "pointermove",
+          (e) => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              for (const card of document.querySelectorAll(".spotlight")) {
+                const r = card.getBoundingClientRect();
+                if (
+                  e.clientX >= r.left - 80 &&
+                  e.clientX <= r.right + 80 &&
+                  e.clientY >= r.top - 80 &&
+                  e.clientY <= r.bottom + 80
+                ) {
+                  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                  card.style.setProperty("--my", `${e.clientY - r.top}px`);
+                }
+              }
+            });
+          },
+          { passive: true },
+        );
+        document.addEventListener("click", async (e) => {
+          const navToggle = e.target.closest("[data-nav-toggle]");
+          if (navToggle) {
+            const menu = document.getElementById("mobile-menu");
+            const willOpen = menu ? menu.hidden : false;
+            if (menu) menu.hidden = !willOpen;
+            navToggle.setAttribute("aria-expanded", String(willOpen));
+            navToggle.setAttribute(
+              "aria-label",
+              willOpen ? "Close menu" : "Open menu",
+            );
+            return;
+          }
+          const menuLink = e.target.closest("#mobile-menu a");
+          if (menuLink) {
+            document.getElementById("mobile-menu")?.setAttribute("hidden", "");
+            document
+              .querySelector("[data-nav-toggle]")
+              ?.setAttribute("aria-expanded", "false");
+            document
+              .querySelector("[data-nav-toggle]")
+              ?.setAttribute("aria-label", "Open menu");
+            return;
+          }
+          const themeBtn = e.target.closest("[data-theme-toggle]");
+          if (themeBtn) {
+            window.__toggleTheme?.();
+            return;
+          }
+          const btn = e.target.closest("[data-copy]");
+          if (!btn) return;
+          if (btn.closest("[data-palette-item]")) return;
+          const v = btn.getAttribute("data-copy") ?? "";
+          if (!v) return;
+          const copyText = async (text) => {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              return false;
+            }
+          };
+          const showToast = (message = "Copied to clipboard") => {
+            document.dispatchEvent(
+              new CustomEvent("toast:show", { detail: { message } }),
+            );
+          };
+          try {
+            const ok = await copyText(v);
+            if (!ok) return;
+            btn.setAttribute("data-copied", "true");
+            clearTimeout(btn.__copyT);
+            btn.__copyT = setTimeout(
+              () => btn.removeAttribute("data-copied"),
+              1600,
+            );
+            if (btn.hasAttribute("data-copy-swap")) {
+              const label = btn.querySelector("[data-copy-label]");
+              if (label) {
+                if (!btn.__copyOrig) btn.__copyOrig = label.textContent;
+                label.textContent = "Copied";
+                clearTimeout(btn.__swapT);
+                btn.__swapT = setTimeout(() => {
+                  label.textContent = btn.__copyOrig;
+                }, 1600);
+              }
+            } else {
+              showToast();
+            }
+          } catch {}
+        });
+      }
+
+      if (!window.__siteWipe) {
+        window.__siteWipe = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-visible");
+                window.__siteWipe.unobserve(e.target);
+              }
+            }
+          },
+          { threshold: 0.25 },
+        );
+      }
+
+      if (!window.__siteWave && "IntersectionObserver" in window) {
+        window.__siteWave = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("playing");
+                window.__siteWave.unobserve(e.target);
+              }
+            }
+          },
+          { threshold: 0.4 },
+        );
+      }
+
+      if (!window.__siteEgg) {
+        window.__siteEgg = true;
+        let eggBuf = "";
+        const openEgg = () => {
+          const egg = document.getElementById("egg-terminal");
+          if (!egg || !egg.hidden) return;
+          egg.hidden = false;
+          document.documentElement.style.overflow = "hidden";
+          setTimeout(() => egg.querySelector("input")?.focus(), 30);
+        };
+        const closeEgg = () => {
+          const egg = document.getElementById("egg-terminal");
+          if (!egg || egg.hidden) return;
+          egg.hidden = true;
+          document.documentElement.style.overflow = "";
+        };
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (document.querySelector("[data-egg-overlay]")) return;
+            closeEgg();
+            eggBuf = "";
+            document.getElementById("mobile-menu")?.setAttribute("hidden", "");
+            document
+              .querySelector("[data-nav-toggle]")
+              ?.setAttribute("aria-expanded", "false");
+            return;
+          }
+          const target = e.target;
+          const tag = (
+            target && target.tagName ? target.tagName : ""
+          ).toLowerCase();
+          if (
+            tag === "input" ||
+            tag === "textarea" ||
+            (target && target.isContentEditable) ||
+            e.metaKey ||
+            e.ctrlKey ||
+            e.altKey
+          ) {
+            return;
+          }
+          if (e.key.length === 1) {
+            eggBuf = (eggBuf + e.key.toLowerCase()).slice(-12);
+            if (eggBuf.endsWith("terminal")) {
+              eggBuf = "";
+              openEgg();
+            }
+          }
+        });
+        document.addEventListener("click", (e) => {
+          if (e.target && e.target.closest("[data-egg-backdrop]")) closeEgg();
+          if (e.target && e.target.closest("[data-root-badge]")) openEgg();
+        });
+        document.addEventListener("eggterm:close", closeEgg);
+        document.addEventListener("ctf:root", () => {
+          document
+            .querySelectorAll("[data-root-badge]")
+            .forEach((el) => el.removeAttribute("hidden"));
+        });
+        document.addEventListener("ctf:reset", () => {
+          document
+            .querySelectorAll("[data-root-badge]")
+            .forEach((el) => el.setAttribute("hidden", ""));
+        });
+      }
+
+      function initPage() {
+        const light = document.documentElement.classList.contains("light");
+        document
+          .querySelectorAll("[data-theme-toggle]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(light)));
+        try {
+          const solved = JSON.parse(
+            localStorage.getItem("aitronz-ctf-flags") || "[]",
+          );
+          const total = Number(
+            document.documentElement.getAttribute("data-ctf-total") || "0",
+          );
+          if (Array.isArray(solved) && total > 0 && solved.length >= total) {
+            document
+              .querySelectorAll("[data-root-badge]")
+              .forEach((el) => el.removeAttribute("hidden"));
+          }
+        } catch {}
+
+        const links = [...document.querySelectorAll("[data-nav-link]")];
+        const sections = links
+          .map((a) => {
+            const hash = (a.getAttribute("href") || "").split("#")[1];
+            return hash ? document.getElementById(hash) : null;
+          })
+          .filter(Boolean);
+        if ("IntersectionObserver" in window && sections.length) {
+          const spy = new IntersectionObserver(
+            (entries) => {
+              for (const e of entries) {
+                if (e.isIntersecting) {
+                  links.forEach((a) =>
+                    a.classList.toggle(
+                      "text-bone",
+                      (a.getAttribute("href") || "").endsWith(
+                        `#${e.target.id}`,
+                      ),
+                    ),
+                  );
+                }
+              }
+            },
+            { rootMargin: "-40% 0px -55% 0px" },
+          );
+          sections.forEach((s) => spy.observe(s));
+        }
+
+        const clocks = ["local-clock", "nav-clock"]
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+        if (window.__clockTimer) clearInterval(window.__clockTimer);
+        if (clocks.length) {
+          const tz =
+            document.querySelector("[data-tz]")?.dataset.tz ?? "Europe/Madrid";
+          const fmtTime = new Intl.DateTimeFormat("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: tz,
+          });
+          const tick = () => {
+            const t = fmtTime.format(new Date()) + " CET";
+            for (const c of clocks) c.textContent = t;
+          };
+          tick();
+          window.__clockTimer = setInterval(tick, 30000);
+        }
+
+        document
+          .querySelectorAll(".wipe")
+          .forEach((el) => window.__siteWipe.observe(el));
+        if (window.__siteWave) {
+          document
+            .querySelectorAll(".wave")
+            .forEach((el) => window.__siteWave.observe(el));
+        }
+        if (window.__siteScrollFire) window.__siteScrollFire();
+      }
+
+      document.addEventListener("astro:page-load", initPage);
+      initPage();
+    </script>
+    <script is:inline data-gh-user={site.githubUser}>
+      (async () => {
+        const user = document.currentScript?.dataset.ghUser;
+        const els = [...document.querySelectorAll("[data-gh-stat]")];
+        if (!user || !els.length) return;
+        try {
+          if (sessionStorage.getItem("gh-limited") === "1") return;
+        } catch {}
+        const limitHit = (r) => {
+          if (r.status === 403 || r.status === 429) {
+            try {
+              sessionStorage.setItem("gh-limited", "1");
+            } catch {}
+          }
+          if (!r.ok) throw new Error("gh");
+        };
+        const byKey = new Map();
+        for (const el of els) {
+          const k = el.getAttribute("data-gh-stat");
+          if (!k) continue;
+          if (!byKey.has(k)) byKey.set(k, []);
+          byKey.get(k).push(el);
+        }
+        if (!byKey.size) return;
+        const fmt = (n) =>
+          !Number.isFinite(n)
+            ? null
+            : n >= 1000
+              ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`
+              : String(n);
+        const set = (k, v) => {
+          if (v === null) return;
+          for (const el of byKey.get(k) || []) el.textContent = v;
+        };
+        try {
+          const keys = [...byKey.keys()];
+          if (keys.some((k) => k.startsWith("user:"))) {
+            const profile = await fetch(
+              `https://api.github.com/users/${user}`,
+              { signal: AbortSignal.timeout(8000), cache: "no-store" },
+            ).then((r) => {
+              limitHit(r);
+              return r.json();
+            });
+            let stars = 0;
+            for (let page = 1; ; page += 1) {
+              const batch = await fetch(
+                `https://api.github.com/users/${user}/repos?per_page=100&page=${page}`,
+                { signal: AbortSignal.timeout(8000), cache: "no-store" },
+              ).then((r) => {
+                limitHit(r);
+                return r.json();
+              });
+              if (!Array.isArray(batch) || !batch.length) break;
+              stars += batch.reduce((s, r) => s + (r.stargazers_count ?? 0), 0);
+              if (batch.length < 100) break;
+            }
+            set("user:repos", fmt(profile.public_repos));
+            set("user:followers", fmt(profile.followers));
+            set("user:stars", fmt(stars));
+          }
+          const paths = [
+            ...new Set(
+              keys
+                .filter((k) => !k.startsWith("user:"))
+                .map((k) => k.slice(0, k.lastIndexOf(":"))),
+            ),
+          ];
+          await Promise.all(
+            paths.map(async (path) => {
+              try {
+                const r = await fetch(`https://api.github.com/repos/${path}`, {
+                  signal: AbortSignal.timeout(8000),
+                  cache: "no-store",
+                });
+                limitHit(r);
+                const d = await r.json();
+                set(`${path}:stars`, fmt(d.stargazers_count));
+                set(`${path}:forks`, fmt(d.forks_count));
+              } catch {}
+            }),
+          );
+        } catch {}
+      })();
+    </script>
+  </body>
+</html>

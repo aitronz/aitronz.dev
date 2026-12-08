@@ -1,0 +1,55 @@
+---
+import { site } from "../lib/site";
+import { ArrowUpRight, Copy } from "@lucide/astro";
+---
+
+<section id="contact" class="scroll-mt-20 border-t border-line">
+  <div class="py-16">
+    <h2 class="wipe headline mt-0 text-[clamp(2rem,5.5vw,3rem)]">
+      Say <span class="accent-word text-accent">hola.</span>
+    </h2>
+    <p class="body-pretty mt-4 max-w-[52ch] text-[15.5px] leading-[1.7] text-fog">
+      For collaborations or just a conversation about code, send me an email.
+      Worst case, you'll get a reply from someone who checks email between
+      lectures. {site.responseTime}.
+    </p>
+
+    <div class="mt-8 flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <a
+        href={`mailto:${site.email}`}
+        class="group inline-flex h-12 min-w-0 max-w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-bone px-6 text-[15px] font-medium text-void transition-colors duration-200 hover:bg-accent hover:text-accent-ink"
+      >
+        <span class="block min-w-0 truncate">{site.email}</span>
+        <ArrowUpRight
+          class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </a>
+      <button
+        type="button"
+        data-copy={site.email}
+        data-copy-swap
+        aria-label={`Copy email ${site.email}`}
+        title="Copy email"
+        class="inline-flex h-12 min-w-[110px] items-center justify-center gap-2 rounded-full border border-line px-5 font-mono text-[13px] text-fog transition-colors duration-200 hover:border-bone/25 hover:text-bone"
+      >
+        <Copy class="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span data-copy-label>Copy</span>
+      </button>
+    </div>
+
+    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2">
+      {site.socials.map((s) => (
+        <li>
+          <a
+            href={s.href}
+            rel="me"
+            class="inline-flex items-center gap-1 font-mono text-[13px] text-fog transition-colors duration-200 hover:text-accent"
+          >
+            {s.label} <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
